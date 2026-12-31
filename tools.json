@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Refresh Rate Switcher",
+    "description": "Run the background refresh rate script",
+    "command": ["pythonw", "D:\\Python\\automatic-refresh_switcher\\refresh_switcher.pyw"]
+  },
+  {
+    "name": "Control Panel",
+    "description": "Power and refresh rate presets",
+    "command": ["D:\\Python\\control_panel\\dist\\control_panel.exe"]
+  },
+  {
+    "name": "Notepad",
+    "description": "Example of a built-in app",
+    "command": ["notepad.exe"]
+  },
+  {
+  "name": "Temp Monitor",
+  "description": "CPU and GPU temperature (asks for admin)",
+  "command": ["python", "temp-monitor.py"],
+  "cwd": "D:\\Python\\windows-tools",
+  "admin": true
+  },
+  {
+  "name": "Profile Switcher",
+  "description": "Auto gaming profile when a game starts",
+  "command": ["pythonw", "profile_switcher.pyw"],
+  "cwd": "D:\\Python\\windows-tools"
+  }
+]
