@@ -10,11 +10,14 @@ env/
 # PyInstaller build artifacts
 build/
 dist/
+dist_new/
 *.spec
 *.pkg
 
 # Third-party binary dependencies (see README setup steps)
 *.dll
+PresentMon64.exe
+PresentMon.exe
 
 # Runtime logs & local config (auto-generated on first run)
 *.log

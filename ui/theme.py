@@ -2,10 +2,33 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 import winreg
 from dataclasses import dataclass
 
 _PERSONALIZE_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+_CHECKMARK_FILE: str | None = None
+
+
+def _checkmark_path() -> str:
+    """Create a tiny crisp white checkmark PNG once in temp dir for QSS checkbox indicators."""
+    global _CHECKMARK_FILE
+    if _CHECKMARK_FILE and os.path.isfile(_CHECKMARK_FILE):
+        return _CHECKMARK_FILE.replace("\\", "/")
+    path = os.path.join(tempfile.gettempdir(), "wintools_check_white.svg")
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+        '<path d="M3.2 8.4L6.5 11.6L12.8 4.6" fill="none" stroke="#ffffff" '
+        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    )
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(svg)
+        _CHECKMARK_FILE = path
+        return path.replace("\\", "/")
+    except OSError:
+        return ""
 
 
 @dataclass(frozen=True)
@@ -193,13 +216,83 @@ QWidget {{
 QFrame#card {{
     background-color: {p.bg_card};
     border: 1px solid {p.border};
-    border-radius: 12px;
+    border-radius: 14px;
+}}
+
+QFrame#interactiveCard {{
+    background-color: {p.bg_card};
+    border: 1px solid {p.border};
+    border-radius: 14px;
+}}
+
+QFrame#interactiveCard:hover {{
+    border-color: {p.accent};
 }}
 
 QFrame#subcard {{
     background-color: {p.bg_card_alt};
     border: 1px solid {p.border};
+    border-radius: 10px;
+}}
+
+QFrame#navBar {{
+    background-color: {p.bg_card};
+    border: 1px solid {p.border};
+    border-radius: 12px;
+}}
+
+QPushButton#navBtn {{
+    background-color: transparent;
+    color: {p.text_primary};
+    border: 1px solid transparent;
     border-radius: 8px;
+    padding: 6px 12px;
+    font-weight: 600;
+}}
+
+QPushButton#navBtn:hover {{
+    background-color: {p.accent_soft};
+    color: {p.accent};
+    border-color: {p.accent_border};
+}}
+
+QPushButton#presetBtn {{
+    background-color: {p.bg_card_alt};
+    color: {p.text_primary};
+    border: 1px solid {p.border};
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 600;
+}}
+
+QPushButton#presetBtn:hover {{
+    background-color: {p.accent_soft};
+    border-color: {p.accent};
+    color: {p.accent};
+}}
+
+QProgressBar#ramBar {{
+    background-color: {p.bg_groove};
+    border: none;
+    border-radius: 4px;
+    height: 8px;
+}}
+
+QProgressBar#ramBar::chunk {{
+    background-color: {p.accent};
+    border-radius: 4px;
+}}
+
+QProgressBar#vramBar {{
+    background-color: {p.bg_groove};
+    border: none;
+    border-radius: 4px;
+    height: 8px;
+}}
+
+QProgressBar#vramBar::chunk {{
+    background-color: {p.green};
+    border-radius: 4px;
 }}
 
 QLabel#title {{
@@ -395,7 +488,8 @@ QCheckBox::indicator {{
 
 QCheckBox::indicator:checked {{
     background-color: {p.accent};
-    border-color: {p.accent};
+    border: 2px solid {p.accent};
+    image: url("{_checkmark_path()}");
 }}
 
 QTextEdit, QLineEdit, QSpinBox {{
@@ -439,7 +533,115 @@ QToolTip {{
 
 QScrollArea {{
     border: none;
-    background-color: transparent;
+    background-color: {p.bg_window};
+}}
+
+QScrollArea > QWidget > QWidget {{
+    background-color: {p.bg_window};
+}}
+
+QWidget#scrollBody {{
+    background-color: {p.bg_window};
+}}
+
+QScrollBar:vertical {{
+    background: transparent;
+    width: 8px;
+    margin: 2px 1px 2px 1px;
+}}
+
+QScrollBar::handle:vertical {{
+    background: {p.border_hover};
+    border-radius: 4px;
+    min-height: 28px;
+}}
+
+QScrollBar::handle:vertical:hover {{
+    background: {p.accent};
+}}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+    height: 0px;
+    background: none;
+}}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
+    background: none;
+}}
+
+QScrollBar:horizontal {{
+    height: 0px;
+    background: transparent;
+}}
+
+QTabWidget::pane {{
+    border: 1px solid {p.border};
+    border-radius: 10px;
+    background-color: {p.bg_window};
+    top: -1px;
+}}
+
+QTabBar::tab {{
+    background-color: {p.bg_card_alt};
+    color: {p.text_muted};
+    border: 1px solid {p.border};
+    border-bottom: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    padding: 7px 14px;
+    margin-right: 4px;
+    font-weight: 600;
+}}
+
+QTabBar::tab:selected {{
+    background-color: {p.bg_card};
+    color: {p.text_primary};
+    border-bottom: 2px solid {p.accent};
+}}
+
+QTabBar::tab:hover:!selected {{
+    background-color: {p.bg_hover};
+    color: {p.text_primary};
+}}
+
+QTableWidget {{
+    background-color: {p.bg_card};
+    color: {p.text_primary};
+    border: 1px solid {p.border};
+    border-radius: 8px;
+    gridline-color: {p.border};
+    selection-background-color: {p.accent_soft};
+    selection-color: {p.text_primary};
+    outline: 0;
+}}
+
+QTableWidget::item {{
+    padding: 5px 8px;
+}}
+
+QHeaderView::section {{
+    background-color: {p.bg_card_alt};
+    color: {p.text_muted};
+    border: none;
+    border-bottom: 1px solid {p.border};
+    border-right: 1px solid {p.border};
+    padding: 6px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}}
+
+QHeaderView::section:last {{
+    border-right: none;
+}}
+
+QPlainTextEdit {{
+    background-color: {p.bg_chart};
+    color: {p.text_primary};
+    border: 1px solid {p.border};
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 12px;
 }}
 """
 

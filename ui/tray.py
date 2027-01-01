@@ -6,6 +6,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
+from core.keep_awake import DURATION_PRESETS
+
 
 def build_app_icon(color_hex: str = "#4f9cf9", is_light: bool = False) -> QIcon:
     """Create a crisp procedural app/tray icon (no external .ico file required)."""
@@ -56,6 +58,11 @@ class TrayController(QSystemTrayIcon):
         on_quit,
         on_set_theme=None,
         current_theme: str = "system",
+        on_cleanup=None,
+        on_tools=None,
+        on_keep_awake=None,
+        on_toggle_overlay=None,
+        overlay_hotkey: str = "Ctrl+Shift+O",
         parent=None,
     ) -> None:
         super().__init__(build_app_icon(), parent)
@@ -65,7 +72,13 @@ class TrayController(QSystemTrayIcon):
         self._on_toggle_pause = on_toggle_pause
         self._on_quit = on_quit
         self._on_set_theme = on_set_theme
+        self._on_cleanup = on_cleanup
+        self._on_tools = on_tools
+        self._on_keep_awake = on_keep_awake
+        self._on_toggle_overlay = on_toggle_overlay
         self._theme_actions: dict[str, QAction] = {}
+        self._awake_actions: dict[int, QAction] = {}
+        self._overlay_action: QAction | None = None
 
         self._menu = QMenu()
         self._show_action = QAction("Open Windows Tools", self._menu)
@@ -85,6 +98,23 @@ class TrayController(QSystemTrayIcon):
         self._bright_menu.addAction(down_act)
         self._menu.addMenu(self._bright_menu)
 
+        if self._on_keep_awake is not None:
+            self._awake_menu = QMenu("Keep Awake", self._menu)
+            off_act = QAction("Off", self._awake_menu)
+            off_act.setCheckable(True)
+            off_act.setChecked(True)
+            off_act.triggered.connect(lambda: self._on_keep_awake(None))
+            self._awake_menu.addAction(off_act)
+            self._awake_actions[-1] = off_act
+            self._awake_menu.addSeparator()
+            for label, mins in DURATION_PRESETS:
+                act = QAction(label, self._awake_menu)
+                act.setCheckable(True)
+                act.triggered.connect(lambda _checked=False, m=mins: self._on_keep_awake(m))
+                self._awake_menu.addAction(act)
+                self._awake_actions[mins] = act
+            self._menu.addMenu(self._awake_menu)
+
         if self._on_set_theme is not None:
             theme_menu = QMenu("Appearance", self._menu)
             for label, mode in (
@@ -101,6 +131,19 @@ class TrayController(QSystemTrayIcon):
             self._menu.addMenu(theme_menu)
 
         self._menu.addSeparator()
+        if self._on_toggle_overlay is not None:
+            self._overlay_action = QAction(f"Game Overlay ({overlay_hotkey})", self._menu)
+            self._overlay_action.setCheckable(True)
+            self._overlay_action.triggered.connect(self._on_toggle_overlay)
+            self._menu.addAction(self._overlay_action)
+        if self._on_tools is not None:
+            tools_action = QAction("System Tools...", self._menu)
+            tools_action.triggered.connect(self._on_tools)
+            self._menu.addAction(tools_action)
+        if self._on_cleanup is not None:
+            cleanup_action = QAction("Cleanup & Space Analyzer...", self._menu)
+            cleanup_action.triggered.connect(self._on_cleanup)
+            self._menu.addAction(cleanup_action)
         self._pause_action = QAction("Pause Automation", self._menu)
         self._pause_action.setCheckable(True)
         self._pause_action.triggered.connect(self._on_toggle_pause)
@@ -140,3 +183,18 @@ class TrayController(QSystemTrayIcon):
     def set_theme_checked(self, mode: str) -> None:
         for key, act in self._theme_actions.items():
             act.setChecked(key == mode)
+
+    def set_keep_awake_state(self, active: bool, duration_minutes: int | None) -> None:
+        for key, act in self._awake_actions.items():
+            if not active:
+                act.setChecked(key == -1)
+            else:
+                act.setChecked(duration_minutes is not None and key == duration_minutes)
+
+    def set_overlay_state(self, active: bool, hotkey: str | None = None) -> None:
+        if self._overlay_action is not None:
+            self._overlay_action.blockSignals(True)
+            self._overlay_action.setChecked(active)
+            if hotkey is not None:
+                self._overlay_action.setText(f"Game Overlay ({hotkey})")
+            self._overlay_action.blockSignals(False)

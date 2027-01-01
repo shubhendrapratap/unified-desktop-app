@@ -7,6 +7,11 @@ foreach ($dll in $dlls) {
     $addDataArgs += "--add-data"
     $addDataArgs += "$($dll.FullName);."
 }
+$pmExe = Join-Path $PSScriptRoot "PresentMon64.exe"
+if (Test-Path $pmExe) {
+    $addDataArgs += "--add-data"
+    $addDataArgs += "$pmExe;."
+}
 
 $excludes = @(
     "PySide6.QtWebEngineCore",
