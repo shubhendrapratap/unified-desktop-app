@@ -1,6 +1,24 @@
 # Windows Tools
 
-A unified Windows desktop utility for **display refresh rate control**, **brightness control**, **power plan switching**, and **live CPU/GPU monitoring** in a single app — with **Light / Dark / System (Auto)** themes and automatic AC/battery + gaming profile switching.
+A unified Windows desktop utility for **display refresh rate control**, **brightness control**, **power plan switching**, **live CPU/GPU monitoring**, **safe cleanup**, **system tools**, and an **anti-cheat-safe in-game FPS overlay** — with **Light / Dark / System (Auto)** themes.
+
+> **[Download Windows Tools v1.0.0 (`WinTools.exe`)](https://github.com/shubhendrapratap/unified-desktop-app/releases/tag/v1.0.0)** · **[Visit Landing Page](https://shubhendrapratap.github.io/unified-desktop-app/)**
+
+## Screenshots
+
+| Dark Mode | Light Mode |
+| :---: | :---: |
+| ![Windows Tools Dark Mode](docs/screenshots/dashboard-dark.png) | ![Windows Tools Light Mode](docs/screenshots/dashboard-light.png) |
+
+### Single-Line In-Game Overlay (`Ctrl+Shift+O`)
+
+![Single-line In-Game Overlay](docs/screenshots/overlay.png)
+
+### Scrollable Settings (Sticky Save Bars)
+
+<p align="center">
+  <img src="docs/screenshots/settings-dark.png" alt="Windows Tools Settings" width="460" />
+</p>
 
 ## Features
 
